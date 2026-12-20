@@ -2,6 +2,8 @@ package com.chartapp.chartapp.entity;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -10,10 +12,13 @@ public class Message {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+    @Column(length = 1000)
+    @Size(max=1000, message = "Message cannot exceed 1000 characters")
     private String content;
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime localDateTime;
-    private String messageShow;
+    private String senderMessageShow;
+    private String receiverMessageShow;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sender_id", nullable = false)
@@ -57,12 +62,20 @@ public class Message {
         this.localDateTime = localDateTime;
     }
 
-    public String getMessageShow() {
-        return messageShow;
+    public String getSenderMessageShow() {
+        return senderMessageShow;
     }
 
-    public void setMessageShow(String messageShow) {
-        this.messageShow = messageShow;
+    public void setSenderMessageShow(String senderMessageShow) {
+        this.senderMessageShow = senderMessageShow;
+    }
+
+    public String getReceiverMessageShow() {
+        return receiverMessageShow;
+    }
+
+    public void setReceiverMessageShow(String receiverMessageShow) {
+        this.receiverMessageShow = receiverMessageShow;
     }
 
     public User getSender() {

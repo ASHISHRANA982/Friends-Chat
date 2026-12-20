@@ -1,11 +1,4 @@
-
 import './styles/about.css'
-import AboutImg from "../../assets/Friends.png"
-import Connection from "../../assets/connection.png"
-import Organize from "../../assets/organize.png"
-import Merge from "../../assets/Merge.png"
-import MessageIcon from "../../assets/Messageicon.png"
-import Update from "../../assets/update.png"
 import { useNavigate } from 'react-router-dom'
 
 const About = () => {
@@ -30,7 +23,7 @@ const About = () => {
               </p>
             </section>
 
-            <img src={AboutImg} alt="" />
+            <img src={'/Friends.png'} alt="" />
           </section>
 
           <section className="about-hero-mid">
@@ -46,7 +39,7 @@ const About = () => {
           <section className="about-hero-bottom">
 
             <section className="about-card">
-              <img src={Organize} alt="" />
+              <img src={'/organize.png'} alt="" />
               <span className="about-card-head">Organize Friends</span>
               <p className="about-card-desc">
                 Add and organize your friends in groups for quick and easy access
@@ -55,7 +48,7 @@ const About = () => {
             </section>
 
             <section className="about-card">
-              <img src={Connection} alt="" />
+              <img src={'/connection.png'} alt="" />
               <span className="about-card-head">View Connections</span>
               <p className="about-card-desc">
                 See your connections clearly and understand your social circle
@@ -64,7 +57,7 @@ const About = () => {
             </section>
 
             <section className="about-card">
-              <img src={Merge} alt="" />
+              <img src={'/Merge.png'} alt="" />
               <span className="about-card-head">Manage Easily</span>
               <p className="about-card-desc">
                 Update, sort, and manage your friends and connections in just a
@@ -73,7 +66,7 @@ const About = () => {
             </section>
 
             <section className="about-card">
-              <img src={Update} alt="" />
+              <img src={'/update.png'} alt="" />
               <span className="about-card-head">Stay Updated</span>
               <p className="about-card-desc">
                 Get important updates and never miss out on what matters most.
@@ -87,7 +80,7 @@ const About = () => {
           <section className="about-footer-left">
 
             <section className="about-foot-msg-logo">
-              <img src={MessageIcon} alt="" />
+              <img src={'/Messageicon.png'} alt="" />
             </section>
 
             <section className="about-foot-text">

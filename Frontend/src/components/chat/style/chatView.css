@@ -214,55 +214,100 @@
 
 .show-chat-popup {
   position: absolute;
-  right: 20px;
-  top: 30px;
-  width: 150px;
-  background-color: #18222F;
+  right: 10px;
+  top: 34px;
+  width: 185px;
+  background-color: rgba(24, 34, 47, 0.96);
+  backdrop-filter: blur(10px);
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  border: 1px solid #1C414B;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-  padding: 5px 0;
+  gap: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  padding: 6px;
 }
 
 .show-chat-popup button {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 9px 12px;
   background-color: transparent;
   color: #F8FAFC;
   border: none;
-  font-size: 15px;
+  border-radius: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .show-chat-popup button span {
   display: flex;
   align-items: center;
-  color: #FF5C61;
 }
 
-.show-chat-popup button .block-icon {
+
+.popup-divider {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.08);
+  margin: 4px 6px;
+}
+
+.show-chat-popup .btn-1 span {
+  color: #94A3B8;
+}
+
+.show-chat-popup .btn-1:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.show-chat-popup .btn-1:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.show-chat-popup .btn-4 .unmute {
+  color: #10B981;
+}
+
+.show-chat-popup .btn-4 .mute {
+  color: #94A3B8;
+}
+
+.show-chat-popup .btn-4:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.show-chat-popup .btn-2 {
   color: #FBBF24;
 }
 
-.show-chat-popup .btn-1:hover span {
-  color: #FF5C61;
-}
-
-.show-chat-popup .btn-2:hover .block-icon {
+.show-chat-popup .btn-2 .block-icon {
   color: #FBBF24;
 }
 
-.show-chat-popup .btn-3:hover span {
-  color: #FF5C61;
+.show-chat-popup .btn-2:hover {
+  background-color: rgba(251, 191, 36, 0.12);
 }
+
+.show-chat-popup .btn-3 {
+  color: #F87171;
+}
+
+.show-chat-popup .btn-3 span {
+  color: #F87171;
+}
+
+.show-chat-popup .btn-3:hover {
+  background-color: rgba(248, 113, 113, 0.12);
+}
+
 
 .send-icon.disabled {
   opacity: .5;
@@ -278,6 +323,11 @@
   font-weight: 500;
   color: #9FB0B5;
   background-color: #18222F;
+}
+
+.message-wrapper.sent .message-bubble.selected-sent {
+  background-color: #10b981; 
+  transition: background-color 0.15s ease;
 }
 
 .loader-container-c {

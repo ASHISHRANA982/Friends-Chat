@@ -47,9 +47,6 @@ public class UserRegisterController {
     @GetMapping("/get/csrf")
     public ResponseEntity<SuccessClass>getCsrf(CsrfToken csrfToken){
         String token=csrfToken!=null? csrfToken.getToken() : null;
-
-        System.out.println("CSRF TOKEN: "+token);
-
         return ResponseEntity.ok(SuccessClass.success("csrf token",token));
     }
 

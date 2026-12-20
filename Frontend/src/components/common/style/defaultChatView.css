@@ -31,18 +31,6 @@
   text-align: center;
 }
 
-.defaultChatText3{
- font-family: 'Kalam', 'Caveat', cursive;
-  font-style: italic;
-  font-size: 20px;
-  color: #657CA3;   
-  letter-spacing: 0.5px;
-}
-.defaultChatText3 span{
-  font-style: normal; 
-  display: inline-block;
-  filter: grayscale(100%) brightness(115%) sepia(30%) hue-rotate(190deg) saturate(150%);
-}
 .defaultChatLine{
   width: 100%;
   display: flex;

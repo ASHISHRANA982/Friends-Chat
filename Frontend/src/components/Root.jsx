@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import './root.css';
 import { FiUser, FiClock, FiMail, FiUserPlus } from "react-icons/fi";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import nameToHexColor from './colorGenerate';
 import { useDispatch, useSelector } from 'react-redux'
 import { getAcceptedFriends, clearAcceptedFriends } from '../api-calls/user/friendsSlice';
@@ -14,6 +14,7 @@ import DefaultChatView from './common/DefaultChatView';
 const Root = () => {
 
   const dispatcher = useDispatch();
+  const navigate=useNavigate();
 
   const { acceptedFriend, acceptedFriendStatus, acceptedFriendError } = useSelector((state) => state.friendsSlice);
   const { pendingRequests } = useSelector((state) => state.friendsSlice)
@@ -49,7 +50,7 @@ const Root = () => {
   const filteredFriends = acceptedFriend?.data?.filter((data) =>
     data.contactName
       ?.toLowerCase()
-      .includes(findSearchData?.toLowerCase() || "")
+      .includes(findSearchData?.toLowerCase() || "") || data.phoneNo?.toLowerCase().includes(findSearchData?.toLowerCase() || "")
   );
 
   let friends = acceptedFriend?.data.length;
@@ -96,9 +97,9 @@ const Root = () => {
           </div>
 
           <div className="contactListHeader">
-            <p className='contactListHeaderFriend'>Friends {friends || 0}</p>
-            <p className='headerP'>Sent {sent || 0}</p>
-            <p className='headerP'>Received {received || 0}</p>
+            <p onClick={()=>navigate("/root")} className='contactListHeaderFriend'>Friends {friends || 0}</p>
+            <p onClick={()=>navigate("/request")} className='headerP'>Sent {sent || 0}</p>
+            <p onClick={()=>navigate("/invitation")} className='headerP'>Received {received || 0}</p>
           </div>
 
         </div>

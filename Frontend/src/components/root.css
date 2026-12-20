@@ -1,4 +1,3 @@
-
 #rootMain {
   width: 100%;
   height: 100%;
@@ -42,11 +41,32 @@
   background-color: #1B2A3D;
 }
 
+.section1profile {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 1;
+}
+
 .section1ProfileSpan {
-  padding: 10px;
+  width: 50px;
+  height: 50px;
+  max-width: 100%;
+  max-height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   border-radius: 50%;
-  font-size: 1.2rem;
-  cursor: pointer;
+  font-size: 1.3rem;
+  box-sizing: border-box;
+  flex-shrink: 1;
 }
 
 .mainSection2 {
@@ -83,6 +103,7 @@
   align-items: start;
   gap: 15px;
   flex-wrap: wrap;
+  cursor: pointer;
 }
 
 .contactListHeaderFriend {
@@ -350,14 +371,20 @@
   }
 
   .section1profile {
+    width: auto;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
   }
 
   .section1ProfileSpan {
-    padding: 9px;
+    width: 45px;
+    height: 45px;
+    padding: 5px;
     font-size: 1rem;
+    flex-shrink: 0;
   }
 
   .mainSection2 {
@@ -380,9 +407,10 @@
   .mainSection2ContactList1 .contactListHeader {
     justify-content: space-evenly;
   }
-  .mainSection2ContactList1 .contactListHeader p{
-      padding: 10px 40px;
-      border-radius: 10px;
+
+  .mainSection2ContactList1 .contactListHeader p {
+    padding: 10px 40px;
+    border-radius: 10px;
   }
 
   .mainSection2ContactList2 {
@@ -429,8 +457,15 @@
     padding: 6px;
   }
 
+  .section1profile {
+    width: auto;
+    height: 100%;
+  }
+
   .section1ProfileSpan {
-    padding: 7px;
+    width: 40px;
+    height: 40px;
+    padding: 4px;
     font-size: 0.9rem;
   }
 
@@ -441,7 +476,11 @@
   .mainSection2ContactList1 h3 {
     font-size: 20px;
   }
-  .mainSection2ContactList1 .contactListHeader p{
+
+  .mainSection2ContactList1 .contactListHeader p {
     padding: 10px 15px;
   }
 }
+
+
+

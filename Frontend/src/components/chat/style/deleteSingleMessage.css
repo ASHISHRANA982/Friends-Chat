@@ -1,0 +1,68 @@
+.yesNoBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 10050;
+}
+
+.yesNoBox {
+  width: 100%;
+  max-width: 260px;
+  background: #18222f;
+  border: 1px solid #2b3c52;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  color: #f8fafc;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.yesNoQuestion {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.yesNoButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.yesBtn,
+.noBtn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.yesBtn {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.yesBtn:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.noBtn {
+  background: #233142;
+  color: #e2e8f0;
+}
+
+.noBtn:hover:not(:disabled) {
+  background: #2e4056;
+}
+
+.yesBtn:disabled,
+.noBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

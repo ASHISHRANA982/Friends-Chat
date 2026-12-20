@@ -304,6 +304,9 @@
   display: inline-block;
   animation: update-spin 0.7s linear infinite;
 }
+#tag{
+  resize: none;
+}
 
 @keyframes update-spin {
   to {
@@ -349,7 +352,7 @@
   .update-profile-main {
     min-height: 100vh;
     align-items: flex-start;
-    padding: 60px 12px 25px;
+    padding: 30px 12px 25px;
   }
 
   .update-sub-update {
@@ -454,7 +457,7 @@
 
 @media (max-width: 360px) {
   .update-profile-main {
-    padding: 75px 8px 20px;
+    padding: 40px 8px 20px;
   }
 
   .update-sub-update {

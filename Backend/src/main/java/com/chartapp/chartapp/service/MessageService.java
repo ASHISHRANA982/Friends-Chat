@@ -78,4 +78,19 @@ public class MessageService {
         return "Status Updated Successfully";
     }
 
+    @Transactional
+    public String deleteAllMessage(int senderId,int receiverId){
+        messageRepo.deleteAllMessages(senderId,receiverId);
+        return "message deleted successfully";
+    }
+
+    @Transactional
+    public String deleteSingleMessage(int senderId,int receiverId,int messageId){
+
+        messageRepo.deleteMessageForReceiver(messageId,receiverId);
+        messageRepo.deleteMessageForSender(messageId,senderId);
+
+        return "message deleted successfully";
+    }
+
 }

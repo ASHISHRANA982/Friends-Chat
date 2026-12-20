@@ -205,7 +205,7 @@ const UserLogin = () => {
         <div className='check-box'>
 
           <p>
-            <Link to="/">
+            <Link to="/forget-password">
               Forgot Password?
             </Link>
           </p>

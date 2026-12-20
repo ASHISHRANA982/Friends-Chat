@@ -17,6 +17,22 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
 
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ErrorClass>runtimeException(RuntimeException ex){
+        ErrorClass error=new ErrorClass(
+                HttpStatus.BAD_REQUEST.value(),
+                ex.getMessage(),
+                null,
+                LocalDateTime.now().toString()
+        );
+
+        return new ResponseEntity<>(
+                error,
+                HttpStatus.BAD_REQUEST
+        );
+
+    }
+
 
     @ExceptionHandler(UserNotFound.class)
     public ResponseEntity<ErrorClass> userNotFound(UserNotFound ex) {
