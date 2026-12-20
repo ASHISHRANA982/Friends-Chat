@@ -1,6 +1,5 @@
 import Home from './components/home/Home'
 import About from './components/home/About'
-import Contact from './components/home/Contact'
 import UserRegistration from './components/auth/UserRegistration'
 import Navbar from './components/home/Navbar'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
@@ -73,8 +72,6 @@ initializeCsrf();
         <Route path="/about" element={<About />} />
 
         <Route path='/forget-password' element={<ForgetPassword/>}/>
-
-        <Route path="/contact" element={<Contact />} />
 
         <Route path="/register" element={<UserRegistration />} />
 
