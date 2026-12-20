@@ -52,10 +52,6 @@ const Navbar = () => {
             )}
           </li>
 
-          <li onClick={handleOpen} className={!loggedIn ? "nav-link" : "logout-link"}>
-            <Link to="/contact">Contact</Link>
-          </li>
-
 
           <li onClick={handleOpen} className={!loggedIn ? "nav-link" : "logout-link"}>
             <Link to="/about">About</Link>
