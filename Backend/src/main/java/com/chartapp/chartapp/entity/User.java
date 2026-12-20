@@ -37,6 +37,8 @@ public class User {
     private String profileImage;
     private String profileTag;
     private String status;
+    private String secretAuth;
+    private String pendingSecretAuth;
 
 
     @OneToMany(mappedBy = "sender", cascade = CascadeType.ALL)
@@ -109,6 +111,22 @@ public class User {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getSecretAuth() {
+        return secretAuth;
+    }
+
+    public void setSecretAuth(String secretAuth) {
+        this.secretAuth = secretAuth;
+    }
+
+    public String getPendingSecretAuth() {
+        return pendingSecretAuth;
+    }
+
+    public void setPendingSecretAuth(String pendingSecretAuth) {
+        this.pendingSecretAuth = pendingSecretAuth;
     }
 
     public List<Message> getSentMessages() {

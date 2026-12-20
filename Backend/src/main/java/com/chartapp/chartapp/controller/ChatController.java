@@ -1,5 +1,7 @@
 package com.chartapp.chartapp.controller;
 
+import com.chartapp.chartapp.dto.request.DeleteSingleMessageRequest;
+import com.chartapp.chartapp.dto.websocket.MessageDeleteEvent;
 import com.chartapp.chartapp.entity.Message;
 import com.chartapp.chartapp.entity.Relation;
 import com.chartapp.chartapp.entity.UserLogin;
@@ -11,12 +13,16 @@ import com.chartapp.chartapp.dto.websocket.PrivateMessage;
 import com.chartapp.chartapp.repository.MessageRepo;
 import com.chartapp.chartapp.repository.RelationRepo;
 import com.chartapp.chartapp.repository.UserLoginRepo;
+import com.chartapp.chartapp.service.MessageService;
+import jakarta.validation.Valid;
 import org.springframework.messaging.handler.annotation.MessageExceptionHandler;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.security.Principal;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -29,22 +35,25 @@ public class ChatController {
     private final UserLoginRepo userLoginRepo;
     private SimpUserRegistry simpUserRegistry;
     private final RelationRepo relationRepo;
+    private final MessageService messageService;
 
     public ChatController(SimpMessagingTemplate messagingTemplate,
                           MessageRepo messageRepo,
                           UserLoginRepo userLoginRepo,
-                          SimpUserRegistry simpUserRegistry, RelationRepo relationRepo) {
+                          SimpUserRegistry simpUserRegistry, RelationRepo relationRepo,
+                          MessageService messageService) {
 
         this.messagingTemplate = messagingTemplate;
         this.messageRepo = messageRepo;
         this.userLoginRepo = userLoginRepo;
-        this.simpUserRegistry=simpUserRegistry;
-        this.relationRepo=relationRepo;
+        this.simpUserRegistry = simpUserRegistry;
+        this.relationRepo = relationRepo;
+        this.messageService = messageService;
     }
 
-
-@MessageMapping("/private-chat")
-public void sendMessage( @Payload PrivateMessage privateMessage,Principal principal) {
+    @Transactional
+    @MessageMapping("/private-chat")
+    public void sendMessage(@Payload PrivateMessage privateMessage, Principal principal) {
 
 
         if (principal == null) {
@@ -53,71 +62,114 @@ public void sendMessage( @Payload PrivateMessage privateMessage,Principal princi
 
         String senderName = principal.getName();
 
-    System.out.println("Sender Name: "+senderName);
+
+        UserLogin senderLogin = userLoginRepo.findByUsername(senderName).
+                orElseThrow(() -> new UserNotFound("User Not Found Login Again"));
+
+        if (privateMessage.getReceiverId() == null) {
+            throw new UserNotFound("Receiver ID is required");
+        }
+
+        UserLogin receiverLogin = userLoginRepo.findByUser_Id(privateMessage.getReceiverId())
+                .orElseThrow(() -> new UserNotFound("Receiver Not Found"));
+
+        Relation senderRelation = relationRepo.findByOwner_IdAndContact_Id(senderLogin.getUser().getId(),
+                receiverLogin.getUser().getId()).orElseThrow(
+                () -> new InvalidCredentials("You Are Not Friend Now")
+        );
+        Relation receiverRelation = relationRepo.findByOwner_IdAndContact_Id(receiverLogin.getUser().getId(),
+                senderLogin.getUser().getId()).orElseThrow(
+                () -> new InvalidCredentials("You Are Not Friend Now")
+        );
+
+        if (senderRelation.getStatus().equalsIgnoreCase("BLOCKED")) {
+            throw new InvalidCredentials(senderRelation.getOwner().getName() + " Blocked You");
+        }
+
+        if (receiverRelation.getStatus().equalsIgnoreCase("BLOCKED")) {
+            throw new InvalidCredentials(receiverRelation.getOwner().getName() + " Blocked You");
+
+        }
+
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
 
 
-    UserLogin senderLogin = userLoginRepo.findByUsername(senderName).
-            orElseThrow(()->new UserNotFound("User Not Found Login Again"));
+        Message message = new Message();
+        message.setContent(privateMessage.getContent());
+        message.setLocalDateTime(now);
+        message.setSender(senderLogin.getUser());
+        message.setReceiver(receiverLogin.getUser());
+        message.setSenderMessageShow("ENABLED");
+        message.setReceiverMessageShow("ENABLED");
 
-    if (privateMessage.getReceiverId() == null) {
-        throw new UserNotFound("Receiver ID is required");
+        Message message1=messageRepo.save(message);
+
+
+
+
+        privateMessage.setLocalDateTime(now);
+        privateMessage.setSenderId(senderLogin.getUser().getId());
+        privateMessage.setMessageId(message1.getId());
+
+
+        messagingTemplate.convertAndSendToUser(
+                receiverLogin.getUsername(),
+                "/queue/message",
+                privateMessage
+        );
+        messagingTemplate.convertAndSendToUser(
+                senderLogin.getUsername(),
+                "/queue/message",
+                privateMessage
+        );
+
+
     }
 
-    UserLogin receiverLogin = userLoginRepo.findByUser_Id(privateMessage.getReceiverId())
-            .orElseThrow(()->new UserNotFound("Receiver Not Found"));
 
-    Relation senderRelation =relationRepo.findByOwner_IdAndContact_Id(senderLogin.getUser().getId(),
-            receiverLogin.getUser().getId()).orElseThrow(
-            ()->new InvalidCredentials("You Are Not Friend Now")
-    );
-    Relation receiverRelation=relationRepo.findByOwner_IdAndContact_Id(receiverLogin.getUser().getId(),
-            senderLogin.getUser().getId()).orElseThrow(
-            ()->new InvalidCredentials("You Are Not Friend Now")
-    );
+    @Transactional
+    @MessageMapping("/delete-message")
+    public void deleteMessage(
+           @Valid @Payload DeleteSingleMessageRequest messageRequest,
+            Principal principal) {
 
-    if(senderRelation.getStatus().equalsIgnoreCase("BLOCKED") ){
-        throw new InvalidCredentials( senderRelation.getOwner().getName()+" Blocked You");
+        if (principal == null) {
+            throw new InvalidCredentials("Invalid Credentials");
+        }
+
+        System.out.println("This is message id: "+messageRequest.messageId());
+
+        UserLogin senderLogin = userLoginRepo
+                .findByUsername(principal.getName())
+                .orElseThrow(() -> new UserNotFound("User Not Found"));
+
+        MessageDeleteEvent event =
+                new MessageDeleteEvent(messageRequest.messageId());
+
+       String msg= messageService.deleteSingleMessage(senderLogin.getUser().getId(), messageRequest.receiverId(),
+                messageRequest.messageId());
+
+        messagingTemplate.convertAndSendToUser(
+                senderLogin.getUsername(),
+                "/queue/message-delete",
+                event
+        );
+
+
+        UserLogin receiverLogin = userLoginRepo
+                .findByUser_Id(messageRequest.receiverId())
+                .orElseThrow(() -> new UserNotFound("Receiver Not Found"));
+
+        messagingTemplate.convertAndSendToUser(
+                receiverLogin.getUsername(),
+                "/queue/message-delete",
+                event
+        );
     }
 
-    if(receiverRelation.getStatus().equalsIgnoreCase("BLOCKED") ){
-        throw new InvalidCredentials( receiverRelation.getOwner().getName()+" Blocked You");
 
-    }
-
-    LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Kolkata"));
-
-
-    Message message = new Message();
-    message.setContent(privateMessage.getContent());
-    message.setLocalDateTime(now);
-    message.setSender(senderLogin.getUser());
-    message.setReceiver(receiverLogin.getUser());
-    message.setMessageShow("Enabled");
-
-    messageRepo.save(message);
-
-
-    privateMessage.setLocalDateTime(now);
-    privateMessage.setSenderId(senderLogin.getUser().getId());
-
-
-
-    messagingTemplate.convertAndSendToUser(
-            receiverLogin.getUsername(),
-            "/queue/message",
-            privateMessage
-    );
-    messagingTemplate.convertAndSendToUser(
-            senderLogin.getUsername(),
-            "/queue/message",
-            privateMessage
-    );
-    
-
-}
-
-@MessageExceptionHandler
-public void handleWebSocketException(Exception ex, Principal principal) {
+    @MessageExceptionHandler
+    public void handleWebSocketException(Exception ex, Principal principal) {
 
         if (principal == null) {
             return;
@@ -133,6 +185,7 @@ public void handleWebSocketException(Exception ex, Principal principal) {
                 "/queue/errors",
                 error
         );
-}
+    }
+
 
 }

@@ -7,5 +7,6 @@ public record UserProfileResponse(
         String email,
         String profileImage,
         String profileTag,
-        String status
+        String status,
+        boolean secretAuth
 ) {}

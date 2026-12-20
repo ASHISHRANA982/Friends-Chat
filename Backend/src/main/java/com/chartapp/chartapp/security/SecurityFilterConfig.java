@@ -56,7 +56,7 @@ public class SecurityFilterConfig {
                                 .csrfTokenRequestHandler(handler)
                                 .ignoringRequestMatchers("/user/register/createUser","/user/register/loginUser",
                                         "/chat/","/chat/**","/contact/saveContact",
-                                        "/api/health")
+                                        "/api/health","/auth/forgetPasswordAuthCode")
         )
                         .addFilterAfter(new CsrfCookieFilter(),BasicAuthenticationFilter.class);
 
@@ -64,7 +64,7 @@ public class SecurityFilterConfig {
         httpSecurity.authorizeHttpRequests(http->
             http.requestMatchers("/user/register/createUser","/user/register/loginUser",
                             "/chat/**","/contact/saveContact",
-                            "/api/health"
+                            "/api/health","/auth/forgetPasswordAuthCode"
                             )
                     .permitAll()
                     .anyRequest()

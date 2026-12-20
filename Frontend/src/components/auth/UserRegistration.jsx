@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import "./style/userRegistration.css"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { useForm } from 'react-hook-form'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -52,6 +52,7 @@ const UserRegistration = () => {
   })
 
   const dispatcher = useDispatch()
+  const navigate=useNavigate();
 
   const { loading, success, error } = useSelector(
     (state) => state.createSlice
@@ -96,8 +97,9 @@ const UserRegistration = () => {
     if (success) {
 
       toast.success(success.message)
-
+      navigate("/login")
       dispatcher(clearMessage())
+
 
     }
 

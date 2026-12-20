@@ -1,5 +1,6 @@
 package com.chartapp.chartapp.controller;
 
+import com.chartapp.chartapp.dto.request.DeleteSingleMessageRequest;
 import com.chartapp.chartapp.entity.Message;
 import com.chartapp.chartapp.exception.SuccessClass;
 import com.chartapp.chartapp.dto.response.ConversationResponse;
@@ -44,14 +45,13 @@ public class MessageController {
                         message.getReceiver().getId(),
                         message.getContent(),
                         message.getLocalDateTime(),
-                        message.getMessageShow()
+                        message.getSenderMessageShow()
                 )).toList();
 
         return ResponseEntity.ok(SuccessClass.success(
                 "Messages",responses
         ));
     }
-
 
     @PreAuthorize("hasAuthority('USER')")
     @GetMapping("/countInfo")
@@ -75,5 +75,19 @@ public class MessageController {
                 SuccessClass.success(message,null)
         );
     }
+
+    @PreAuthorize("hasAuthority('USER')")
+    @PutMapping("/deleteAllMessage/{receiverId}")
+    public ResponseEntity<SuccessClass>deleteAllMessages(@PathVariable("receiverId") int receiverId, HttpServletRequest request){
+
+        int senderId=getSecurityId.SecurityIdChecker(request);
+
+        String message=messageService.deleteAllMessage(senderId,receiverId);
+
+        return ResponseEntity.ok(
+                SuccessClass.success(message,null)
+        );
+    }
+
 
 }

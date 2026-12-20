@@ -8,7 +8,10 @@ const SOCKET_URL = import.meta.env.VITE_API_URL;
 
 let stompClient = null;
 
-export const connectWebSocket = async (onMessageReceived) => {
+export const connectWebSocket = async (
+    onMessageReceived,
+    onMessageDeleted
+) => {
 
     if (stompClient && stompClient.active) {
         return;
@@ -42,6 +45,17 @@ export const connectWebSocket = async (onMessageReceived) => {
                     onMessageReceived(JSON.parse(message.body));
                 });
 
+                stompClient.subscribe(
+                    "/user/queue/message-delete",
+                    (message) => {
+
+                        const event = JSON.parse(message.body);
+
+                        onMessageDeleted?.(event);
+                    }
+                );
+
+                // Error subscription
                 stompClient.subscribe("/user/queue/errors", (message) => {
 
                     const error = JSON.parse(message.body);
@@ -83,6 +97,31 @@ export const connectWebSocket = async (onMessageReceived) => {
     }
 };
 
+export const deleteMessage = (receiverId, messageId) => {
+
+    console.log("This is from wesocket:  ",messageId)
+
+    if (!stompClient || !stompClient.connected) {
+
+        toast.warning("WebSocket is not connected", {
+            style: toastStyles.warning
+        });
+
+        return false;
+    }
+
+    stompClient.publish({
+        destination: "/app/delete-message",
+        body: JSON.stringify({
+            receiverId,
+            messageId
+        })
+    });
+
+    return true;
+};
+
+// Send normal message
 export const sendMessage = (receiverId, content) => {
 
     if (!stompClient || !stompClient.connected) {
@@ -100,6 +139,7 @@ export const sendMessage = (receiverId, content) => {
     });
 };
 
+// Disconnect
 export const disconnect = () => {
 
     if (stompClient) {

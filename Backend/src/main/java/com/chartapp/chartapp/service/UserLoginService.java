@@ -95,7 +95,7 @@ public class UserLoginService {
 
         userLoginRepo.save(userLogin);
 
-        return "User Password Update Successfully";
+        return "Password Update Successfully";
 
     }
 

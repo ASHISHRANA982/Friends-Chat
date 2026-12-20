@@ -4,13 +4,21 @@ import { IoArrowBack, IoSend } from "react-icons/io5";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import { connectWebSocket, sendMessage, disconnect } from '../../services/WebSocketConfig/connectWebSocket';
 import { useDispatch, useSelector } from 'react-redux';
-import { getConversations, clearConversation, addMessage } from '../../api-calls/chart/messageSlice';
+import { getConversations, clearConversation, removeMessage, addMessage } from '../../api-calls/chart/messageSlice';
 import { toast } from "sonner";
-import { MdBlock, MdDeleteForever, MdDeleteOutline } from "react-icons/md";
-import { updateAccountBlockConnected, clearBlockAndConnected } from '../../api-calls/user/friendsSlice';
+import { MdBlock, MdDeleteOutline, MdDriveFileRenameOutline } from "react-icons/md";
 import { toastStyles } from "../../components/common/toastStyles";
 import nameToHexColor from '../colorGenerate';
 import { getInitials } from '../colorGenerate';
+import DeleteAllChat from './DeleteAllChat';
+import BlockUser from './BlockedUser';
+import { useMessagePress } from './useMessagePress';
+import DeleteSingleMessage from './DeleteSingleMessage';
+import { playSendSound, playReceiveSound } from '../../services/soundService';
+import {
+  MdVolumeUp,
+  MdVolumeOff
+} from "react-icons/md";
 
 
 export default function ChatView({ selectedContact, setSelectedContact, setShowContact }) {
@@ -22,7 +30,8 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
 
   const { success } = useSelector((state) => state.profileSlice)
   const { loading, conversations, error } = useSelector((state) => state.messageSlice);
-  const { blockAndConnectedLoading, blockAndconnectedStatus, blockAndconnectedStatusError } = useSelector((state) => state.friendsSlice);
+
+  const { blockAndConnectedLoading } = useSelector(state => state.friendsSlice);
 
 
   const messages = conversations || [];
@@ -30,8 +39,10 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
   const chatContainerRef = useRef(null);
 
 
-
   const [showPopUp, setShowPopUp] = useState(false);
+  const [showAllDeletePopup, setShowAllDeletePopup] = useState(false);
+  const [blockPopup, setBlockPopup] = useState(false);
+
 
 
   useEffect(() => {
@@ -43,7 +54,7 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
     dispatch(getConversations({
       friendId: selectedContact.Fid
     }))
-  }, [selectedContact?.Fid, success, dispatch])
+  }, [selectedContact, success, dispatch])
 
 
   useEffect(() => {
@@ -65,16 +76,24 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
   }, [error, dispatch])
 
   useEffect(() => {
-    connectWebSocket((message) => {
-      dispatch(addMessage(message))
-    });
+
+    connectWebSocket(
+      (message) => {
+        dispatch(addMessage(message));
+        if (message.senderId !== success?.data?.id && !muteRef.current) {
+          playReceiveSound()
+        }
+      },
+      (event) => {
+        dispatch(removeMessage(event.messageId));
+      }
+    );
 
     return () => {
       disconnect();
     };
 
-
-  }, []);
+  }, [dispatch]);
 
   const handleSend = () => {
 
@@ -93,6 +112,12 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
       selectedContact.Fid,
       text
     );
+
+    if (!mute) {
+      setTimeout(() => {
+        playSendSound();
+      }, 1000)
+    }
 
     setText("");
     if (inputRef.current) {
@@ -136,69 +161,6 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
     }, 300);
   };
 
-  const handleStatus = async (status, friend_id) => {
-
-    try {
-
-      await dispatch(
-        updateAccountBlockConnected({
-          friendId: friend_id,
-          status: status
-        })
-      ).unwrap();
-
-      setSelectedContact(prev => ({
-        ...prev,
-        status: status
-      }));
-      if (status === "BLOCKED") {
-        dispatch(clearConversation());
-      }
-      setShowPopUp(false);
-      toast.success(
-        status === "BLOCKED"
-          ? "User blocked successfully"
-          : "User unblocked successfully",
-        {
-          style: toastStyles.success
-        }
-      );
-
-    } catch (error) {
-      toast.error("Failed to update status",
-        {
-          style: toastStyles.error
-        }
-      );
-    }
-  };
-
-
-  useEffect(() => {
-    if (blockAndconnectedStatusError) {
-
-      if (blockAndconnectedStatusError.errors) {
-        Object.values(blockAndconnectedStatusError.errors).forEach((message) => {
-          toast.error(message,
-            {
-              style: toastStyles.error
-            }
-          );
-        })
-      }
-      else {
-        toast.error(blockAndconnectedStatusError.message || "Failed To Update Status",
-          {
-            style: toastStyles.error
-          }
-        );
-      }
-
-      dispatch(clearBlockAndConnected())
-    }
-  }, [blockAndconnectedStatusError, dispatch])
-
-
 
   useEffect(() => {
 
@@ -240,6 +202,52 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
       document.body.removeEventListener('touchmove', preventWindowBounce);
     };
   }, []);
+
+
+  function handleAllDelete() {
+    setShowAllDeletePopup(true);
+  }
+
+  function handleBlock() {
+    setBlockPopup(true);
+  }
+
+  const [selectedMessage, setSelectedMessage] = useState(null);
+  const [activeBubbleKey, setActiveBubbleKey] = useState(null);
+
+
+  useEffect(() => {
+    setActiveBubbleKey(null);
+  }, [selectedContact]);
+
+  const currentUserId = success?.data?.id;
+
+
+  const pressHandlers = useMessagePress((msg) => {
+
+    const isOwnMessage = msg.senderId === currentUserId;
+    if (!isOwnMessage) return;
+
+    setSelectedMessage(msg);
+    setActiveBubbleKey(msg.id ?? msg.messageId ?? msg);
+
+
+  });
+
+  const [mute, setMute] = useState(() => {
+    const saved = localStorage.getItem("messageSound");
+    return saved === "true";
+  });
+
+  let handleMuteUnmute = () => {
+    const newStatus = !mute;
+    setMute(newStatus);
+    localStorage.setItem("messageSound", newStatus);
+  }
+  const muteRef = useRef(mute);
+  useEffect(() => {
+    muteRef.current = mute;
+  }, [mute]);
 
   return (
 
@@ -298,28 +306,120 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
               )}
           </div>
 
-          <div className='chat-icon' onClick={() => setShowPopUp(prev => !prev)}>
+          {/* <div className='chat-icon' onClick={() => setShowPopUp(prev => !prev)}>
             <BsThreeDotsVertical size={22} />
             {
               showPopUp && (
                 <div className='show-chat-popup'>
 
-                  <button className='btn-1'><span><MdDeleteForever size={21} /></span> Delete</button>
+                  <button disabled={true} className='btn-1'><span><MdDriveFileRenameOutline size={21} /></span>Edit</button>
 
-                  <button className='btn-2' onClick={() => {
-                    const newStatus = selectedContact.status === "CONNECTED"
-                      ? "BLOCKED" : "CONNECTED"
-                    handleStatus(newStatus, selectedContact.Fid)
-                  }}>
-                    <span className='block-icon'><MdBlock size={21} /></span>
-                    {selectedContact.status === "CONNECTED" ? "Block" : "Unblock"}</button>
+                  <button onClick={handleBlock} className="btn-2" >
+                    <span className="block-icon">
+                      <MdBlock size={21} />
+                    </span>
+                    {selectedContact.status === "CONNECTED" ? "Block" : "Unblock"}
+                  </button>
 
-                  <button className='btn-3'><span><MdDeleteOutline size={21} /></span> Delete All
+                  <button
+                    onClick={handleAllDelete}
+                    className='btn-3'><span><MdDeleteOutline size={21} /></span> Delete All
+                  </button>
+
+                  <button className="btn-4" onClick={() => handleMuteUnmute(!mute)} >
+                    {mute ? (
+                      <>
+                        <span  className='mute'><FaVolumeMute size={21} /></span> Unmute
+                      </>
+                    ) : (
+                      <>
+                       <span  className='unmute'><FaVolumeUp size={21} /></span>  Mute
+                      </>
+                    )}
                   </button>
 
                 </div>
               )
             }
+            {
+              messages.length > 0 && showAllDeletePopup && (
+                <DeleteAllChat
+                  friendId={selectedContact?.Fid}
+                  friendName={selectedContact?.name}
+                  onClose={() => setShowAllDeletePopup(false)}
+                />
+
+              )
+            }
+            {
+              blockPopup && (
+                <BlockUser
+                  selectedContact={selectedContact}
+                  setSelectedContact={setSelectedContact}
+                  onClose={() => setBlockPopup(false)}
+                />
+              )
+            }
+          </div> */}
+
+          <div className="chat-icon" onClick={() => setShowPopUp(prev => !prev)}>
+            <BsThreeDotsVertical size={22} />
+
+            {showPopUp && (
+              <div className="show-chat-popup" onClick={(e) => e.stopPropagation()}>
+
+                <button disabled={true} className="btn-1">
+                  <span><MdDriveFileRenameOutline size={20} /></span>
+                  Edit
+                </button>
+
+                <button className="btn-4" onClick={handleMuteUnmute}>
+                  {mute ? (
+                    <>
+                      <span className="mute"><MdVolumeOff size={20} /></span>
+                      Unmute
+                    </>
+                  ) : (
+                    <>
+                      <span className="unmute"><MdVolumeUp size={20} /></span>
+                      Mute
+                    </>
+                  )}
+                </button>
+
+                <div className="popup-divider" />
+
+
+                <button onClick={handleBlock} className="btn-2">
+                  <span className="block-icon">
+                    <MdBlock size={20} />
+                  </span>
+                  {selectedContact.status === "CONNECTED" ? "Block" : "Unblock"}
+                </button>
+
+                <button onClick={handleAllDelete} className="btn-3">
+                  <span><MdDeleteOutline size={20} /></span>
+                  Delete All
+                </button>
+
+              </div>
+            )}
+
+            {messages.length > 0 && showAllDeletePopup && (
+              <DeleteAllChat
+                friendId={selectedContact?.Fid}
+                friendName={selectedContact?.name}
+                onClose={() => setShowAllDeletePopup(false)}
+              />
+            )}
+
+            {blockPopup && (
+              <BlockUser
+                selectedContact={selectedContact}
+                setSelectedContact={setSelectedContact}
+                onClose={() => setBlockPopup(false)}
+              />
+            )}
           </div>
 
 
@@ -339,6 +439,9 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
 
             const isNewDate = currentDate !== previousDate;
             const isMe = msg.senderId === success?.data?.id;
+            const messageKey = msg.id ?? index;
+            const isSelectedSenderBubble = isMe && activeBubbleKey === messageKey;
+
 
             return (
               <React.Fragment key={msg.id || index}>
@@ -354,10 +457,18 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
                 )}
 
                 <div
+
                   className={`message-wrapper ${isMe ? "sent" : "received"
                     }`}
+                  {...(isMe ? pressHandlers(msg) : {})}
                 >
-                  <div className="message-bubble">
+                  <div onClick={() => {
+                    if (!isMe) return;
+                    setActiveBubbleKey((prev) => (prev === messageKey ? null : messageKey));
+                  }}
+                    className={`message-bubble ${isSelectedSenderBubble ? "selected-sent" : ""}`}
+
+                  >
 
                     <div>
 
@@ -377,9 +488,21 @@ export default function ChatView({ selectedContact, setSelectedContact, setShowC
                   </div>
                 </div>
 
+
               </React.Fragment>
             );
           })}
+
+          {selectedMessage && selectedMessage.senderId === currentUserId && (
+            <DeleteSingleMessage
+              message={selectedMessage}
+              onClose={() => {
+                setSelectedMessage(null);
+                setActiveBubbleKey(null);
+              }}
+
+            />
+          )}
 
         </main>
 

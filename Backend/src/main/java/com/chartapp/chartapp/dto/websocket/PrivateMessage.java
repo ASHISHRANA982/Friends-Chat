@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 @Setter@Getter
 public class PrivateMessage {
 
+    private Integer messageId;
     private Integer senderId;
     private Integer receiverId;
     private String content;
@@ -17,11 +18,19 @@ public class PrivateMessage {
 
     public PrivateMessage(){super();}
 
-    public PrivateMessage(Integer receiverId, String content,LocalDateTime localDateTime) {
-
+    public PrivateMessage(Integer messageId,Integer receiverId, String content,LocalDateTime localDateTime) {
+        this.messageId=messageId;
         this.receiverId = receiverId;
         this.content = content;
         this.localDateTime=localDateTime;
+    }
+
+    public Integer getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(Integer messageId) {
+        this.messageId = messageId;
     }
 
     public Integer getSenderId() {

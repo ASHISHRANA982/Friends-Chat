@@ -1,0 +1,156 @@
+@keyframes fadeInOverlay {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popInBox {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.popupOverlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background-color: rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+  z-index: 1000;
+  animation: fadeInOverlay 0.35s ease-out forwards;
+}
+
+.deleteMessagePopup {
+  width: min(380px, 100%);
+  background-color: #18222F;
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 24px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  animation: popInBox 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.popupHandle {
+  display: none;
+  width: 36px;
+  height: 4px;
+  background-color: #475569;
+  border-radius: 999px;
+  margin-bottom: 16px;
+}
+
+.popupIconCircle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: rgba(185, 28, 28, 0.2);
+  color: #F87171;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.deleteMessagePopup h3 {
+  margin: 0 0 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.deleteMessagePopup p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #94A3B8;
+}
+
+.popupButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+  width: 100%;
+}
+
+.popupButtons button {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.1s ease;
+}
+
+.popupButtons button:hover {
+  opacity: 0.92;
+}
+
+.popupButtons button:active {
+  transform: scale(0.99);
+}
+
+.popupButtons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.popupBtn-2 {
+  background-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+.popupBtn-1 {
+  background-color: #2D3D52;
+  color: #FFFFFF;
+}
+
+@media (max-width: 600px) {
+  .popupOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .deleteMessagePopup {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 20px 28px;
+    animation: slideUpSheet 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .popupHandle {
+    display: block;
+  }
+}
+

@@ -6,6 +6,7 @@ import friendsSlice from "./user/friendsSlice"
 import messageSlice from "./chart/messageSlice"
 import { combineReducers } from "@reduxjs/toolkit";
 import contactSlice from "./user/contactSlice"
+import  mfaSlice from "./auth/mfaSlice";
 
 const appReducer = combineReducers({
   createSlice: createSlice,
@@ -14,6 +15,7 @@ const appReducer = combineReducers({
   friendsSlice: friendsSlice,
   messageSlice: messageSlice,
   contactSlice:contactSlice,
+  mfaSlice:mfaSlice
 });
 
 const rootReducer = (state, action) => {

@@ -8,7 +8,7 @@ import UserLogin from './components/auth/UserLogin'
 import { ToastContainer } from 'react-toastify'
 import UserProfile from './components/user/UserProfile'
 import { useSelector, useDispatch } from 'react-redux'
-import UserFriends from './components/user/UserFriends'
+
 import ChatView from './components/chat/ChatView'
 import { AccessDenie } from './components/common/AccessDenie'
 import { Toaster } from 'sonner'
@@ -22,6 +22,7 @@ import Root from './components/Root'
 import AddFriend from './components/user/AddFriend'
 import Invitation from './components/user/Invitation'
 import RequestPage from './components/user/RequestPage'
+import ForgetPassword from './components/auth/ForgetPassword'
 
 
 const ProtectedRoute = ({ children }) => {
@@ -31,7 +32,7 @@ const ProtectedRoute = ({ children }) => {
     return <div className="loader-container"><div className="loader"></div></div>
   }
 
-  return isAuthenticated ? children : <Navigate to="/accessDenied" replace />
+  return isAuthenticated ? children : <Navigate to="/login" replace />
 }
 
 function App() {
@@ -71,6 +72,8 @@ initializeCsrf();
 
         <Route path="/about" element={<About />} />
 
+        <Route path='/forget-password' element={<ForgetPassword/>}/>
+
         <Route path="/contact" element={<Contact />} />
 
         <Route path="/register" element={<UserRegistration />} />
@@ -83,7 +86,7 @@ initializeCsrf();
 
         <Route path="/profile" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
-        <Route path="/friend" element={<ProtectedRoute><UserFriends /></ProtectedRoute>} />
+       
 
         <Route path="/chat" element={<ProtectedRoute><ChatView /></ProtectedRoute>} />
 
