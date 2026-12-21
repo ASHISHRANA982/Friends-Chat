@@ -71,6 +71,7 @@ public class UserLoginService {
                     .from("Refresh_Token",token)
                     .secure(true)
                     .httpOnly(true)
+                    .partitioned(true)
                     .sameSite("none")
                     .maxAge(Duration.ofDays(4))
                     .path("/")
