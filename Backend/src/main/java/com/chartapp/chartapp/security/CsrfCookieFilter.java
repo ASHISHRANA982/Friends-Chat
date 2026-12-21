@@ -12,6 +12,7 @@ import java.security.MessageDigest;
 
 
 public class CsrfCookieFilter extends OncePerRequestFilter {
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
@@ -43,4 +44,6 @@ public class CsrfCookieFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
 
     }
+
+
 }
