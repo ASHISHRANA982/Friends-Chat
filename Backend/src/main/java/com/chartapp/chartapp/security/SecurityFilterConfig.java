@@ -92,6 +92,7 @@ public class SecurityFilterConfig {
         repository.setCookieCustomizer(cookie -> cookie
                 .sameSite("None")
                 .secure(true)
+                .partitioned(true)
                 .httpOnly(false)
                 .path("/")
         );
