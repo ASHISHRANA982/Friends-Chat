@@ -15,6 +15,7 @@ import org.springframework.security.oauth2.server.resource.web.DefaultBearerToke
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -84,20 +85,20 @@ public class SecurityFilterConfig {
 
 
     @Bean
-    public CookieCsrfTokenRepository csrfTokenRepository() {
+    public CsrfTokenRepository csrfTokenRepository() {
 
-        CookieCsrfTokenRepository repository =
-                CookieCsrfTokenRepository.withHttpOnlyFalse();
+//        CookieCsrfTokenRepository repository =new PartitionedCsrfTokenRepository();
+//                CookieCsrfTokenRepository.withHttpOnlyFalse();
+//
+//        repository.setCookieCustomizer(cookie -> cookie
+//                .sameSite("None")
+//                .secure(true)
+//                .partitioned(true)
+//                .httpOnly(false)
+//                .path("/")
+//        );
 
-        repository.setCookieCustomizer(cookie -> cookie
-                .sameSite("None")
-                .secure(true)
-                .partitioned(true)
-                .httpOnly(false)
-                .path("/")
-        );
-
-        return repository;
+        return new PartitionedCsrfTokenRepository();
     }
 
 
