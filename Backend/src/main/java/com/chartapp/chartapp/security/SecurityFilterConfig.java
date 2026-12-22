@@ -86,18 +86,6 @@ public class SecurityFilterConfig {
 
     @Bean
     public CsrfTokenRepository csrfTokenRepository() {
-
-//        CookieCsrfTokenRepository repository =new PartitionedCsrfTokenRepository();
-//                CookieCsrfTokenRepository.withHttpOnlyFalse();
-//
-//        repository.setCookieCustomizer(cookie -> cookie
-//                .sameSite("None")
-//                .secure(true)
-//                .partitioned(true)
-//                .httpOnly(false)
-//                .path("/")
-//        );
-
         return new PartitionedCsrfTokenRepository();
     }
 
