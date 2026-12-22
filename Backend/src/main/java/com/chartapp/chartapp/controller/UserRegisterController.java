@@ -93,6 +93,7 @@ public class UserRegisterController {
                 .from("Refresh_Token","")
                 .httpOnly(true)
                 .secure(true)
+                .partitioned(true)
                 .path("/")
                 .sameSite("None")
                 .maxAge(0)
