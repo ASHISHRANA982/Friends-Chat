@@ -57,8 +57,7 @@ public class SecurityFilterConfig {
                                 .ignoringRequestMatchers("/user/register/createUser","/user/register/loginUser",
                                         "/chat/","/chat/**","/contact/saveContact",
                                         "/api/health","/auth/forgetPasswordAuthCode")
-        );
-//                        .addFilterAfter(new CsrfCookieFilter(),BasicAuthenticationFilter.class);
+        ).addFilterAfter(new CsrfCookieFilter(),BasicAuthenticationFilter.class);
 
 
         httpSecurity.authorizeHttpRequests(http->
